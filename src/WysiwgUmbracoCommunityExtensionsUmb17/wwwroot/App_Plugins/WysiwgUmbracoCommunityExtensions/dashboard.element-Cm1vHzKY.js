@@ -51,7 +51,7 @@ class $ {
       return e;
   }
 }
-const k = "18.3.2-rc1", B = {
+const k = "18.3.2", B = {
   version: k
 };
 var E = Object.defineProperty, D = Object.getOwnPropertyDescriptor, a = (t, e, s, n) => {
@@ -339,4 +339,4 @@ export {
   r as WysiwgDashboardElement,
   P as default
 };
-//# sourceMappingURL=dashboard.element-ZnZcW1BG.js.map
+//# sourceMappingURL=dashboard.element-Cm1vHzKY.js.map

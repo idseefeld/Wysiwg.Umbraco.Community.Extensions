@@ -11,7 +11,7 @@ const r = [
     type: "sectionView",
     alias: "WysiwgDashboardElement.Section",
     name: "WYSIWYG Extensions Section",
-    element: () => import("./dashboard.element-ZnZcW1BG.js"),
+    element: () => import("./dashboard.element-Cm1vHzKY.js"),
     meta: {
       label: "WYSIWYG",
       icon: "icon-settings",
