@@ -1,7 +1,7 @@
 {
   "id": "WysiwgUmbracoCommunityExtensions",
   "name": "Wysiwg.Umbraco.Community.Extensions",
-  "version": "18.3.2",
+  "version": "18.3.3",
   "allowPackageTelemetry": true,
   "extensions": [
     {
