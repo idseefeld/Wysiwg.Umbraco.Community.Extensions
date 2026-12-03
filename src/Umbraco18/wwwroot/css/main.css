@@ -14,3 +14,7 @@
     margin-top: var(--wysiwg-call-to-action-active-margin-top, 10px);
     box-shadow: none;
   }
+
+.form-text.field-validation-error {
+  color: var(--wysiwg-field-validation-error-color, red);
+}

@@ -1,8 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <VersionPrefix>18.3.3</VersionPrefix>
     <AssemblyVersion>$(VersionPrefix)</AssemblyVersion>
     <FileVersion>$(VersionPrefix)</FileVersion>
     <Version>$(VersionPrefix)</Version>
@@ -97,6 +95,10 @@
       <_Parameter1>WysiwgUmbracoCommunityExtensionsIntegrationTests</_Parameter1>
     </AssemblyAttribute>
   </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Wysiwg\public\" />
+  </ItemGroup>
   <!-- Synchronize Umbraco Package Version build task from Directory.Build.props to umbraco-package.json -->
   <UsingTask TaskName="SynchronizeUmbracoPackageVersion" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
     <ParameterGroup>
@@ -136,8 +138,18 @@
     </Task>
   </UsingTask>
 
-  <Target Name="SynchronizeUmbracoPackageManifestVersion" BeforeTargets="PrepareForBuild;ResolveStaticWebAssetsInputs;GenerateNuspec" Condition="'$(DesignTimeBuild)' != 'true'">
-    <SynchronizeUmbracoPackageVersion ManifestPath="$(MSBuildProjectDirectory)\wwwroot\App_Plugins\WysiwgUmbracoCommunityExtensions\umbraco-package.json" Version="$(Version)" />
+  <Target Name="SynchronizeUmbracoPackageManifestVersion" BeforeTargets="PrepareForBuild;ResolveProjectStaticWebAssets;ResolveStaticWebAssetsInputs;GenerateNuspec" Condition="'$(DesignTimeBuild)' != 'true'">
+    <SynchronizeUmbracoPackageVersion ManifestPath="$(MSBuildProjectDirectory)\Wysiwg\package.json" Version="$(Version)" />
+  </Target>
+
+  <Target Name="BuildWysiwgRelease" AfterTargets="SynchronizeUmbracoPackageManifestVersion" Condition="'$(DesignTimeBuild)' != 'true' and '$(Configuration)' == 'Release'">
+    <ItemGroup>
+      <Content Remove="wwwroot\App_Plugins\WysiwgUmbracoCommunityExtensions\**" />
+    </ItemGroup>
+    <Exec Command="npm run build-release" WorkingDirectory="$(MSBuildProjectDirectory)\Wysiwg" />
+    <ItemGroup>
+      <Content Include="wwwroot\App_Plugins\WysiwgUmbracoCommunityExtensions\**" ExcludeFromSingleFile="true" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
   </Target>
 
 </Project>
