@@ -1,11 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
 
   <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework>
-    <VersionPrefix>19.0.0</VersionPrefix>
-    <AssemblyVersion>$(VersionPrefix)</AssemblyVersion>
-    <FileVersion>$(VersionPrefix)</FileVersion>
-    <Version>$(VersionPrefix)-rc1</Version>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
@@ -99,4 +94,61 @@
       <_Parameter1>WysiwgUmbracoCommunityExtensionsIntegrationTests</_Parameter1>
     </AssemblyAttribute>
   </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Wysiwg\public\" />
+  </ItemGroup>
+  <!-- Synchronize Umbraco Package Version build task from Directory.Build.props to umbraco-package.json -->
+  <UsingTask TaskName="SynchronizeUmbracoPackageVersion" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <ManifestPath ParameterType="System.String" Required="true" />
+      <Version ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Text" />
+      <Using Namespace="System.Text.RegularExpressions" />
+      <Code Type="Fragment" Language="cs">
+        <![CDATA[
+        if (!Regex.IsMatch(Version, @"^[0-9A-Za-z.+-]+$"))
+        {
+            Log.LogError("The package version '{0}' cannot be written to the Umbraco manifest.", Version);
+            return false;
+        }
+
+        var encoding = new UTF8Encoding(false, true);
+        var content = encoding.GetString(File.ReadAllBytes(ManifestPath));
+        var matches = Regex.Matches(content, @"(?m)^[ \t]*""version""[ \t]*:[ \t]*""(?<value>[^""\r\n\\]*)""[ \t]*,?[ \t]*\r?$");
+        if (matches.Count != 1)
+        {
+            Log.LogError("Expected exactly one version property in the Umbraco manifest '{0}', but found {1}.", ManifestPath, matches.Count);
+            return false;
+        }
+
+        var value = matches[0].Groups["value"];
+        if (value.Value != Version)
+        {
+            content = content.Remove(value.Index, value.Length).Insert(value.Index, Version);
+            File.WriteAllBytes(ManifestPath, encoding.GetBytes(content));
+            Log.LogMessage(MessageImportance.High, "Updated Umbraco manifest version to {0}.", Version);
+        }
+      ]]>
+      </Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="SynchronizeUmbracoPackageManifestVersion" BeforeTargets="PrepareForBuild;ResolveProjectStaticWebAssets;ResolveStaticWebAssetsInputs;GenerateNuspec" Condition="'$(DesignTimeBuild)' != 'true'">
+    <SynchronizeUmbracoPackageVersion ManifestPath="$(MSBuildProjectDirectory)\Wysiwg\package.json" Version="$(Version)" />
+  </Target>
+
+  <Target Name="BuildWysiwgRelease" AfterTargets="SynchronizeUmbracoPackageManifestVersion" Condition="'$(DesignTimeBuild)' != 'true' and '$(Configuration)' == 'Release'">
+    <ItemGroup>
+      <Content Remove="wwwroot\App_Plugins\WysiwgUmbracoCommunityExtensions\**" />
+    </ItemGroup>
+    <Exec Command="npm run build-release" WorkingDirectory="$(MSBuildProjectDirectory)\Wysiwg" />
+    <ItemGroup>
+      <Content Include="wwwroot\App_Plugins\WysiwgUmbracoCommunityExtensions\**" ExcludeFromSingleFile="true" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+
 </Project>

@@ -1808,22 +1808,10 @@ namespace WysiwgUmbracoCommunityExtensions.Services
 
         private async Task<IPropertyType?> GetPropertyType(PropertyDefinition definition)
         {
-#if DEBUG
-            var allDts = (await dataTypeService.GetAllAsync())
-                .Select(d => $"{d.Id} {d.Name}");
-#endif
+            var allDts = await dataTypeService.GetAllAsync();
 
-            IDataType? dt;
-            try
-            {
-                dt = await dataTypeService.GetAsync(definition.DataTypeName)
-                              ?? throw new Exception($"{_errorMsgDataTypeNotFoundStart} {definition.DataTypeName}");
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, ex.Message);
-                return null;
-            }
+            var dt = await dataTypeService.GetAsync(definition.DataTypeName)
+                ??  throw new Exception($"{_errorMsgDataTypeNotFoundStart} {definition.DataTypeName}");
 
             var propertyType = new PropertyType(shortStringHelper, dt)
             {
@@ -1869,10 +1857,18 @@ namespace WysiwgUmbracoCommunityExtensions.Services
             {
                 foreach (var definition in propertyDefinitions)
                 {
-                    var propertyType = await GetPropertyType(definition);
-                    if (propertyType != null)
+                    try
                     {
-                        propItems.Add(propertyType);
+                        var propertyType = await GetPropertyType(definition);
+
+                        if (propertyType != null)
+                        {
+                            propItems.Add(propertyType);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        logger.LogError(ex, "Error creating property type {propertyTypeName}", definition.Name);
                     }
                 }
             }

@@ -51,7 +51,11 @@ class $ {
       return e;
   }
 }
+<<<<<<<< HEAD:src/WysiwgUmbracoCommunityExtensions/wwwroot/App_Plugins/WysiwgUmbracoCommunityExtensions/dashboard.element-BD6MYHxW.js
 const k = "19.0.0-rc1", B = {
+========
+const k = "18.3.4", B = {
+>>>>>>>> main:src/WysiwgUmbracoCommunityExtensions/wwwroot/App_Plugins/WysiwgUmbracoCommunityExtensions/dashboard.element-CPGRsIHi.js
   version: k
 };
 var E = Object.defineProperty, D = Object.getOwnPropertyDescriptor, a = (t, e, s, n) => {
@@ -339,4 +343,8 @@ export {
   r as WysiwgDashboardElement,
   P as default
 };
+<<<<<<<< HEAD:src/WysiwgUmbracoCommunityExtensions/wwwroot/App_Plugins/WysiwgUmbracoCommunityExtensions/dashboard.element-BD6MYHxW.js
 //# sourceMappingURL=dashboard.element-BD6MYHxW.js.map
+========
+//# sourceMappingURL=dashboard.element-CPGRsIHi.js.map
+>>>>>>>> main:src/WysiwgUmbracoCommunityExtensions/wwwroot/App_Plugins/WysiwgUmbracoCommunityExtensions/dashboard.element-CPGRsIHi.js
