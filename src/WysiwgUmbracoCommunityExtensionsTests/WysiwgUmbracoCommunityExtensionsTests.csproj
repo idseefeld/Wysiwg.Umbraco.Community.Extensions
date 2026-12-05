@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <IsPackable>false</IsPackable>
+    <Configurations>Debug;Release;Debug No NPM Build</Configurations>
   </PropertyGroup>
 
   <ItemGroup>

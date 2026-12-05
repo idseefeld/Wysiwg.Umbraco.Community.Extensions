@@ -25,7 +25,6 @@
     <PackageVersion Include="Umbraco.Cms.Web.Common" Version="[19.0.0-rc1,20.0.0)" />
     <PackageVersion Include="Umbraco.Cms.Tests.Integration" Version="[19.0.0-rc1,20.0.0)" />
     <PackageVersion Include="Umbraco.Cms.Web.Website" Version="[19.0.0-rc1,20.0.0)" />
-    <!-- <PackageVersion Include="UmbracoCms.Core" Version="8.18.15" /> -->
     <PackageVersion Include="uSync" Version="18.3.4" />
   </ItemGroup>
 </Project>

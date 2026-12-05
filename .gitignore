@@ -364,3 +364,4 @@ src/.idea
 /src/Umb16.4.0
 /src/Umbraco17/src/WysiwgUmbracoCommunityExtensionsIntegrationTests/wwwroot/styles/wysiwyg-blockgrid.min.css
 /src/Umbraco18
+/src/WysiwgUmbracoCommunityExtensions/wwwroot/App_Plugins/WysiwgUmbracoCommunityExtensions

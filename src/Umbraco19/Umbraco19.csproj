@@ -4,6 +4,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <CompressionEnabled>false</CompressionEnabled> <!-- Disable compression. E.g. for umbraco backoffice files. These files should be precompressed by node and not let dotnet handle it -->
+    <Configurations>Debug;Release;Debug No NPM Build</Configurations>
   </PropertyGroup>
   <ItemGroup>
     <Content Include="wwwroot\media\1afkoirw\20171102_105139.jpg">

@@ -5,6 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
     <StaticWebAssetBasePath>/</StaticWebAssetBasePath>
+    <Configurations>Debug;Release;Debug No NPM Build</Configurations>
   </PropertyGroup>
 
   <PropertyGroup>
@@ -38,6 +39,9 @@
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <PackageOutputPath>Z:\nuget.local</PackageOutputPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+    <DefineConstants>$(DefineConstants);NoNPM</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
@@ -86,7 +90,6 @@
     <PackageReference Include="Umbraco.Cms.Api.Management" />
     <PackageReference Include="Umbraco.Cms.Web.Common" />
     <PackageReference Include="Umbraco.Cms.Web.Website" />
-    <PackageReference Include="UmbracoCms.Core" />
   </ItemGroup>
 
   <ItemGroup>
@@ -96,8 +99,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Wysiwg\public\" />
+    <Folder Include="wwwroot\App_Plugins\" />
   </ItemGroup>
+  
   <!-- Synchronize Umbraco Package Version build task from Directory.Build.props to umbraco-package.json -->
   <UsingTask TaskName="SynchronizeUmbracoPackageVersion" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
     <ParameterGroup>
@@ -140,12 +144,13 @@
   <Target Name="SynchronizeUmbracoPackageManifestVersion" BeforeTargets="PrepareForBuild;ResolveProjectStaticWebAssets;ResolveStaticWebAssetsInputs;GenerateNuspec" Condition="'$(DesignTimeBuild)' != 'true'">
     <SynchronizeUmbracoPackageVersion ManifestPath="$(MSBuildProjectDirectory)\Wysiwg\package.json" Version="$(Version)" />
   </Target>
-
-  <Target Name="BuildWysiwgRelease" AfterTargets="SynchronizeUmbracoPackageManifestVersion" Condition="'$(DesignTimeBuild)' != 'true' and '$(Configuration)' == 'Release'">
-    <ItemGroup>
-      <Content Remove="wwwroot\App_Plugins\WysiwgUmbracoCommunityExtensions\**" />
-    </ItemGroup>
-    <Exec Command="npm run build-release" WorkingDirectory="$(MSBuildProjectDirectory)\Wysiwg" />
+  
+  <Target Name="BuildWysiwgRelease" AfterTargets="SynchronizeUmbracoPackageManifestVersion" Condition="'$(DesignTimeBuild)' != 'true' and '$(DefineConstants)' != 'NoNPM'">
+    
+    <Exec Command="npm run build-dev" WorkingDirectory="$(MSBuildProjectDirectory)\Wysiwg" Condition="'$(Configuration)' == 'Debug'" />
+    
+    <Exec Command="npm run build-release" WorkingDirectory="$(MSBuildProjectDirectory)\Wysiwg" Condition="'$(Configuration)' == 'Release'" />
+    
     <ItemGroup>
       <Content Include="wwwroot\App_Plugins\WysiwgUmbracoCommunityExtensions\**" ExcludeFromSingleFile="true" CopyToPublishDirectory="PreserveNewest" />
     </ItemGroup>

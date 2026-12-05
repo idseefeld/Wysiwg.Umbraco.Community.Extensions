@@ -1808,8 +1808,9 @@ namespace WysiwgUmbracoCommunityExtensions.Services
 
         private async Task<IPropertyType?> GetPropertyType(PropertyDefinition definition)
         {
+#if DEBUG
             var allDts = await dataTypeService.GetAllAsync();
-
+#endif
             var dt = await dataTypeService.GetAsync(definition.DataTypeName)
                 ??  throw new Exception($"{_errorMsgDataTypeNotFoundStart} {definition.DataTypeName}");
 
@@ -1900,9 +1901,9 @@ namespace WysiwgUmbracoCommunityExtensions.Services
             }
         }
 
-        #endregion
+#endregion
 
-        #endregion
+#endregion
 
         #region miscellaneous
         private void CopyBlockGridStyleSheet()
